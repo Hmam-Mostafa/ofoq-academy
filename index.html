@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أكاديمية أفق | منصة المهارات القيادية والتحليلية</title>
+  <meta name="description" content="منصة تعليمية متكاملة لتطوير مهارات التفكير التحليلي والتواصل التنفيذي والمرونة المعرفية والقيادة التعاونية والثقافة الرقمية وتحليل البيانات والتنفيذ الاستراتيجي وإدارة التغيير عبر 6 وحدات علمية و24 درسًا معمّقًا و6 محاكاة حالات تنفيذية." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <button class="brand-btn" data-nav="overview" aria-label="أكاديمية أفق - الرئيسية">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="9" fill="#0B1F2E"/>
+            <path d="M8.5 24.5H27.5" stroke="#D4A64A" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M12 18.5H24" stroke="#2DD4BF" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M15.5 12.5H20.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">أكاديمية أفق</span>
+          <span class="brand-sub">برنامج المهارات القيادية</span>
+        </span>
+      </button>
+
+      <nav class="main-nav" id="mainNav" aria-label="التنقل الرئيسي">
+        <button class="nav-link active" data-nav="overview">نظرة عامة</button>
+        <button class="nav-link" data-nav="player">بيئة التعلم</button>
+        <button class="nav-link" data-nav="simulations">محاكاة الحالات</button>
+        <button class="nav-link" data-nav="media">الفيديو والصوت</button>
+        <button class="nav-link" data-nav="glossary">المعجم العلمي</button>
+        <button class="nav-link" data-nav="progress">التقدم والشهادة</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="account-pill" id="accountBtn" type="button" title="تسجيل الدخول بحساب جوجل وإدارة المتابعة">
+          <span class="account-g-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.09A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.29A7.18 7.18 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.62H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.09z"/>
+              <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.09C6.23 6.87 8.88 4.76 12 4.76z"/>
+            </svg>
+          </span>
+          <span id="accountBtnLabel">الدخول بحساب جوجل</span>
+        </button>
+        <button class="progress-pill" data-nav="progress" title="عرض لوحة التقدم">
+          <span class="progress-pill-dot"></span>
+          <span>التقدم: <strong id="headerProgressPct">0%</strong></span>
+        </button>
+        <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main SPA Views Container -->
+  <main id="appMain">
+    <!-- VIEW 1: OVERVIEW / LANDING -->
+    <section class="view active" id="view-overview">
+      <!-- Hero -->
+      <div class="hero-band">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow">برنامج تطوير مهني متكامل • محاكاة حالات تنفيذية • شهادة مشروطة بالإتقان</div>
+            <h1 class="hero-title">طوّر مهارات التفكير التحليلي والقيادة الحديثة بمنهجية عملية</h1>
+            <p class="hero-desc">
+              مسار علمي وتطبيقي معمّق يجمع بين الأطر التحليلية، محاكاة الحالات التنفيذية التفاعلية، الدروس المرئية والصوتية، الاختبارات التقييمية، والمعجم العلمي مع تسجيل الدخول بحساب جوجل ومتابعة تلقائية لتقدمك وشهادة إتمام معتمدة بعد استيفاء المسار والاختبارات بالكامل.
+            </p>
+            <div class="hero-cta-row">
+              <button class="btn btn-primary btn-lg" id="heroStartBtn">ابدأ التعلم الآن</button>
+              <button class="btn btn-outline-light btn-lg" data-nav="simulations">جرّب محاكاة الحالات</button>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-item">
+                <span class="stat-num">6</span>
+                <span class="stat-label">وحدات علمية</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-num">24</span>
+                <span class="stat-label">درسًا معمّقًا</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-num">6</span>
+                <span class="stat-label">حالات محاكاة تفاعلية</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-num">36</span>
+                <span class="stat-label">سؤالًا تقييميًا</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-card">
+              <img src="media/hero.jpg" alt="بيئة التعلم الحديثة في أكاديمية أفق" class="hero-image" />
+              <div class="hero-card-overlay">
+                <div class="hero-card-meta">
+                  <span class="chip chip-gold">ابدأ بمشاهدة الدرس الأول</span>
+                  <span class="hero-card-title">صياغة المشكلة بدقة وتحديد الجذور الحقيقية</span>
+                </div>
+                <button class="play-fab" id="heroPreviewPlay" aria-label="تشغيل الدرس المرئي الأول">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5.14v14l11-7-11-7z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Value Pillars -->
+      <div class="pillars-band">
+        <div class="container">
+          <div class="section-head">
+            <span class="section-kicker">تجربة تعليمية مصممة للإنجاز</span>
+            <h2 class="section-title">كل ما تحتاجه للتطبيق الفوري في بيئة العمل</h2>
+          </div>
+          <div class="pillars-grid">
+            <article class="pillar-card">
+              <div class="pillar-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10,8.5 16,12 10,15.5" fill="currentColor" stroke="none"/></svg>
+              </div>
+              <h3>دروس مرئية وصوتيات تنفيذية</h3>
+              <p>أربعة فيديوهات تعليمية وست مواد صوتية وبودكاست تنفيذي مع النصوص الكاملة وجداول المقارنة والأطر التحليلية.</p>
+            </article>
+            <article class="pillar-card">
+              <div class="pillar-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              </div>
+              <h3>محاكاة حالات تنفيذية تفاعلية</h3>
+              <p>ست حالات واقعية عبر 18 قرارًا قياديًا متدرجًا مع شرح علمي دقيق لأثر كل قرار وسبب ملاءمته أو ضعفه.</p>
+            </article>
+            <article class="pillar-card">
+              <div class="pillar-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </div>
+              <h3>اختبارات تحليلية وشهادة موثّقة</h3>
+              <p>36 سؤالًا تحليليًا بتصحيح فوري، ولا تُفتح الشهادة للتحميل أو الطباعة إلا بعد إتمام 100% من الدروس واجتياز جميع الاختبارات.</p>
+            </article>
+            <article class="pillar-card">
+              <div class="pillar-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg>
+              </div>
+              <h3>دخول بحساب جوجل ومتابعة فورية</h3>
+              <p>تسجيل دخول موحّد بحساب جوجل لحفظ التقدم لكل متدرب ومزامنة مستويات الإنجاز والدرجات والشهادات تلقائيًا.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- Curriculum Grid -->
+      <div class="curriculum-band" id="curriculumSection">
+        <div class="container">
+          <div class="section-head section-head-row">
+            <div>
+              <span class="section-kicker">المنهج الدراسي</span>
+              <h2 class="section-title">ست وحدات علمية متكاملة لبناء كفاءاتك المهنية</h2>
+            </div>
+            <div class="overall-mini" id="overviewProgressSummary"></div>
+          </div>
+          <div class="modules-grid" id="overviewModulesGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: COURSE PLAYER -->
+    <section class="view" id="view-player">
+      <div class="player-shell">
+        <!-- Mobile Sidebar Trigger -->
+        <div class="player-mobile-bar">
+          <button class="btn btn-outline btn-sm" id="toggleSidebarBtn">
+            <span>قائمة الدروس</span>
+          </button>
+          <span class="mobile-lesson-label" id="mobileLessonLabel"></span>
+        </div>
+
+        <!-- Curriculum Sidebar -->
+        <aside class="course-sidebar" id="courseSidebar" aria-label="فهرس الوحدات والدروس">
+          <div class="sidebar-header">
+            <div>
+              <div class="sidebar-title">محتوى البرنامج</div>
+              <div class="sidebar-sub" id="sidebarProgressText">0 من 24 درسًا مكتملًا</div>
+            </div>
+            <button class="icon-close-btn" id="closeSidebarBtn" aria-label="إغلاق القائمة">✕</button>
+          </div>
+          <div class="sidebar-progress-bar">
+            <div class="sidebar-progress-fill" id="sidebarProgressFill" style="width: 0%"></div>
+          </div>
+          <div class="sidebar-modules" id="sidebarModulesList"></div>
+        </aside>
+
+        <!-- Lesson Main Workspace -->
+        <div class="lesson-stage" id="lessonStage">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: INTERACTIVE CASE SIMULATIONS STUDIO -->
+    <section class="view" id="view-simulations">
+      <div class="container page-pad">
+        <div class="section-head section-head-row">
+          <div>
+            <span class="section-kicker">مختبر القرارات التنفيذية</span>
+            <h2 class="section-title">محاكاة الحالات التفاعلية لكل وحدة علمية</h2>
+            <p class="section-desc">اختر الوحدة واختبر قدرتك على اتخاذ القرارات القيادية عبر 3 مراحل متصاعدة، مع تحليل فوري للأثر التشغيلي وشرح علمي لسبب ملاءمة كل قرار أو ضعفه.</p>
+          </div>
+          <div class="overall-mini" id="simSummaryBadge">0 من 6 حالات مكتملة</div>
+        </div>
+
+        <div class="sim-selector-grid" id="simSelectorGrid" role="tablist" aria-label="اختيار حالة المحاكاة"></div>
+
+        <div class="sim-workspace" id="simWorkspace">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: MEDIA LIBRARY -->
+    <section class="view" id="view-media">
+      <div class="container page-pad">
+        <div class="section-head">
+          <span class="section-kicker">المكتبة التفاعلية</span>
+          <h2 class="section-title">جميع الدروس المرئية والحلقات الصوتية في مكان واحد</h2>
+          <p class="section-desc">شاهد الفيديوهات التعليمية أو استمع إلى الملخصات الصوتية وحلقات البودكاست التنفيذي مباشرة من هنا.</p>
+        </div>
+
+        <div class="media-filter-tabs" role="tablist">
+          <button class="filter-tab active" data-media-filter="all">الكل (10)</button>
+          <button class="filter-tab" data-media-filter="video">الفيديوهات التعليمية (4)</button>
+          <button class="filter-tab" data-media-filter="audio">الصوتيات والبودكاست (6)</button>
+        </div>
+
+        <div class="media-library-grid" id="mediaLibraryGrid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: SCIENTIFIC GLOSSARY & ACADEMIC REFERENCES -->
+    <section class="view" id="view-glossary">
+      <div class="container page-pad">
+        <div class="section-head section-head-row">
+          <div>
+            <span class="section-kicker">المرجع المفاهيمي والأكاديمي</span>
+            <h2 class="section-title">المعجم العلمي والمراجع الموثّقة</h2>
+            <p class="section-desc">تصفّح وابحث في جميع المصطلحات العلمية والأطر المنهجية باللغتين العربية والإنجليزية، مع الوصول السريع إلى الدرس المرتبط بكل مصطلح وقائمة المراجع الأكاديمية لكل وحدة.</p>
+          </div>
+          <div class="overall-mini" id="glossaryCountBadge"></div>
+        </div>
+
+        <div class="glossary-toolbar">
+          <input type="search" id="glossarySearchInput" class="glossary-search-input" placeholder="ابحث بالمصطلح العربي أو الإنجليزي أو التعريف..." aria-label="البحث في المعجم العلمي" />
+          <div class="media-filter-tabs glossary-filter-tabs" id="glossaryFilterTabs" role="tablist"></div>
+        </div>
+
+        <div class="glossary-grid" id="glossaryGrid"></div>
+
+        <div class="panel glossary-refs-panel">
+          <span class="section-kicker">التوثيق الأكاديمي للبرنامج</span>
+          <h3 class="panel-title">قائمة المراجع العلمية المعتمدة حسب الوحدات</h3>
+          <div class="glossary-ref-grid" id="glossaryReferencesList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: PROGRESS & CERTIFICATE -->
+    <section class="view" id="view-progress">
+      <div class="container page-pad">
+        <div class="section-head section-head-row">
+          <div>
+            <span class="section-kicker">لوحة المتابعة الشخصية</span>
+            <h2 class="section-title">تقدمك الدراسي ونتائج الاختبارات والمحاكاة والشهادة</h2>
+          </div>
+          <div class="progress-head-actions">
+            <button class="btn btn-outline btn-sm" id="manualSyncBtn" type="button">مزامنة التقدم</button>
+            <button class="btn btn-ghost-danger btn-sm" id="resetProgressBtn" type="button">إعادة ضبط التقدم</button>
+          </div>
+        </div>
+
+        <div class="dashboard-top-grid" id="dashboardSummaryGrid"></div>
+
+        <div class="dashboard-split">
+          <div class="panel">
+            <h3 class="panel-title">تفصيل التقدم حسب الوحدات</h3>
+            <div class="module-progress-rows" id="dashboardModuleRows"></div>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-title">ملاحظاتك الدراسية المحفوظة</h3>
+            <div class="saved-notes-list" id="dashboardNotesList"></div>
+          </div>
+        </div>
+
+        <!-- Certificate Section -->
+        <div class="certificate-section" id="certificateSection">
+          <div class="panel certificate-panel">
+            <div class="cert-controls-col">
+              <span class="section-kicker">شهادة إتمام البرنامج المعتمدة</span>
+              <h3 class="panel-title">إصدار الشهادة بعد استيفاء جميع المتطلبات</h3>
+              <p class="cert-status-msg" id="certStatusMsg"></p>
+
+              <!-- Strict Eligibility Checklist -->
+              <div class="cert-requirements-box" id="certRequirementsBox"></div>
+
+              <div class="form-group">
+                <label for="certNameInput">الاسم الذي سيظهر على الشهادة</label>
+                <input type="text" id="certNameInput" placeholder="اكتب اسمك الكامل هنا..." maxlength="70" />
+              </div>
+              <div class="cert-btn-row">
+                <button class="btn btn-primary" id="downloadCertBtn" disabled aria-disabled="true">تحميل الشهادة كصورة (PNG)</button>
+                <button class="btn btn-outline" id="printCertBtn" disabled aria-disabled="true">طباعة / حفظ PDF</button>
+              </div>
+              <p class="cert-hint" id="certHintText">لا يمكن تحميل الشهادة أو طباعتها إلا بعد إتمام جميع الدروس الـ24، واجتياز الاختبارات الـ6 (≥ 75%)، وتوثيق النتيجة عبر حساب جوجل في شيت المتابعة.</p>
+            </div>
+
+            <div class="cert-preview-col">
+              <div class="certificate-paper" id="certificatePaper">
+                <!-- Strict Lock Overlay (visible whenever ineligible) -->
+                <div class="cert-lock-overlay" id="certLockOverlay" aria-live="polite">
+                  <div class="cert-lock-card">
+                    <div class="cert-lock-icon" aria-hidden="true">
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <rect x="4" y="11" width="16" height="10" rx="2"/>
+                        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                      </svg>
+                    </div>
+                    <h4>الشهادة مقفلة حاليًا</h4>
+                    <p id="certLockDetail">تُفتح الشهادة فقط بعد إتمام جميع الدروس (24/24)، واجتياز جميع الاختبارات (6/6)، وتأكيد النتيجة بحساب جوجل في شيت Google Drive.</p>
+                    <button class="btn btn-primary btn-sm" id="certContinueLearningBtn" type="button">متابعة استكمال المتطلبات ←</button>
+                  </div>
+                </div>
+
+                <div class="cert-border-inner">
+                  <div class="cert-header">
+                    <div class="cert-brand">
+                      <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="36" height="36" rx="8" fill="#0B1F2E"/>
+                        <path d="M8.5 24.5H27.5" stroke="#D4A64A" stroke-width="2.6" stroke-linecap="round"/>
+                        <path d="M12 18.5H24" stroke="#2DD4BF" stroke-width="2.6" stroke-linecap="round"/>
+                        <path d="M15.5 12.5H20.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+                      </svg>
+                      <div>
+                        <div class="cert-brand-name">أكاديمية أفق</div>
+                        <div class="cert-brand-en">OFOQ EXECUTIVE ACADEMY</div>
+                      </div>
+                    </div>
+                    <div class="cert-seal" id="certSealBadge">مقفلة حتى الإتمام</div>
+                  </div>
+                  <div class="cert-body">
+                    <div class="cert-kicker">تشهد أكاديمية أفق للمهارات القيادية والتحليلية بأن</div>
+                    <div class="cert-recipient" id="certPreviewName">اسم المتدرب</div>
+                    <div class="cert-statement">
+                      قد أتمّ بنجاح جميع متطلبات <strong>برنامج المهارات المهنية والقيادية المتكامل (6 وحدات علمية و24 درسًا)</strong> واجتاز جميع الاختبارات التقييمية في التفكير التحليلي، التواصل التنفيذي، المرونة المعرفية، القيادة التعاونية، الثقافة الرقمية وتحليل البيانات، والتنفيذ الاستراتيجي وإدارة التغيير.
+                    </div>
+                  </div>
+                  <div class="cert-footer">
+                    <div>
+                      <div class="cert-meta-label">تاريخ الإصدار</div>
+                      <div class="cert-meta-val" id="certDateVal">—</div>
+                    </div>
+                    <div>
+                      <div class="cert-meta-label">الإنجاز والاختبارات</div>
+                      <div class="cert-meta-val" id="certScoreVal">0% • 0/6</div>
+                    </div>
+                    <div>
+                      <div class="cert-meta-label">رمز التحقق</div>
+                      <div class="cert-meta-val" id="certCodeVal">—</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="cert-print-blocked-msg" aria-hidden="true">لا يمكن طباعة شهادة أكاديمية أفق قبل إتمام جميع الدروس الـ24 واجتياز جميع الاختبارات الستة.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Google Sign-In & Learner Account Modal -->
+  <div class="auth-modal-backdrop" id="authModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
+    <div class="auth-modal-card">
+      <button class="auth-modal-close" id="closeAuthModalBtn" type="button" aria-label="إغلاق نافذة الحساب">✕</button>
+      <div class="auth-modal-head">
+        <div class="auth-brand-row">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="8" fill="#0B1F2E"/>
+            <path d="M8.5 24.5H27.5" stroke="#D4A64A" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M12 18.5H24" stroke="#2DD4BF" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M15.5 12.5H20.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <h3 id="authModalTitle">حساب المتدرب ومتابعة التقدم</h3>
+            <p id="authModalSub">سجّل دخولك بحساب جوجل لحفظ إنجازك ومزامنته تلقائيًا مع سجل المتابعة وإصدار شهادتك عند الإتمام.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="authModalBody">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>أكاديمية أفق</strong> — منصة تعليمية مستقلة لتنمية المهارات المهنية والقيادية
+      </div>
+      <div class="footer-note">جميع الدروس والفيديوهات والصوتيات ومحاكاة الحالات محتوى تعليمي أصلي • تُصدر الشهادة بعد إتمام الدورة واجتياز جميع الاختبارات</div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
