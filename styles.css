@@ -3185,6 +3185,50 @@ img, video {
   justify-content: flex-end;
 }
 
+/* Course-Content Sign-In Gate Indicators */
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-lock-icon,
+.btn-lock-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.72;
+}
+
+.nav-link.nav-locked {
+  color: var(--ink-600);
+}
+
+.nav-link.nav-locked:hover {
+  color: var(--ink-900);
+}
+
+.auth-gate-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--gold-100);
+  border: 1px solid var(--gold-400);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  color: #713F12;
+  line-height: 1.65;
+}
+
+.auth-gate-notice strong {
+  display: block;
+  color: var(--ink-900);
+  margin-bottom: 2px;
+}
+
 @media (max-width: 1024px) {
   .sim-selector-grid {
     grid-template-columns: repeat(2, 1fr);

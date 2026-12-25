@@ -15,6 +15,7 @@
 window.OFOQ_CONFIG = {
   googleClientId: "",
   syncWebhookUrl: "",
+  requireSignInForCourses: true,
   requireGoogleAuth: true,
   requireServerCertVerification: true,
   allowLocalPreviewAuth: true,

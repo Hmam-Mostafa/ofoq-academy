@@ -10,6 +10,7 @@
     {
       googleClientId: "",
       syncWebhookUrl: "",
+      requireSignInForCourses: true,
       requireGoogleAuth: true,
       requireServerCertVerification: true,
       allowLocalPreviewAuth: true,
@@ -25,6 +26,9 @@
   const LEGACY_V2_KEY = "ofoq_academy_state_v2";
   const LEGACY_V1_KEY = "ofoq_academy_state_v1";
   const AUTH_STORAGE_KEY = "ofoq_academy_auth_user_v3";
+  const PROTECTED_VIEWS = ["player", "simulations", "media", "glossary", "progress"];
+  const LOCK_SVG_SM =
+    '<svg class="nav-lock-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 
   const CURRICULUM = window.OFOQ_CURRICULUM || [];
   const SIMULATIONS = window.OFOQ_SIMULATIONS || {};
@@ -97,6 +101,56 @@
 
   function isProductionTrackingActive() {
     return isGoogleModeActive() && isSyncEnabled();
+  }
+
+  function hasCourseAccess() {
+    if (!CONFIG.requireSignInForCourses) return true;
+    if (isGoogleModeActive()) {
+      return !!(authUser && authUser.provider === "google" && authUser.email);
+    }
+    if (CONFIG.allowLocalPreviewAuth) {
+      return !!(authUser && authUser.email);
+    }
+    return false;
+  }
+
+  function clearProtectedViewsDom() {
+    const ids = [
+      "sidebarModulesList",
+      "lessonStage",
+      "simSelectorGrid",
+      "simWorkspace",
+      "mediaLibraryGrid",
+      "glossaryFilterTabs",
+      "glossaryGrid",
+      "glossaryReferencesList",
+      "dashboardSummaryGrid",
+      "dashboardModuleRows",
+      "dashboardNotesList",
+    ];
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = "";
+    });
+  }
+
+  function updateNavGateState() {
+    const unlocked = hasCourseAccess();
+    document.querySelectorAll(".nav-link[data-nav]").forEach((btn) => {
+      const view = btn.dataset.nav;
+      const isProtected = PROTECTED_VIEWS.includes(view);
+      if (!isProtected) return;
+      const baseLabel = btn.dataset.baseLabel || btn.textContent.trim();
+      btn.dataset.baseLabel = baseLabel;
+      btn.classList.toggle("nav-locked", !unlocked);
+      if (!unlocked) {
+        btn.innerHTML = `${LOCK_SVG_SM}<span>${escapeHtml(baseLabel)}</span>`;
+        btn.title = "يتطلب تسجيل الدخول لفتح محتوى الكورسات";
+      } else {
+        btn.textContent = baseLabel;
+        btn.removeAttribute("title");
+      }
+    });
   }
 
   function getActiveStorageKey() {
@@ -414,6 +468,7 @@
     currentLessonId = LESSON_MAP[state.lastLessonId] ? state.lastLessonId : ALL_LESSONS[0].id;
     saveState(reason);
     renderAccountPill();
+    updateNavGateState();
     renderHeaderStats();
     closeAuthModal();
     showToast(`مرحبًا ${userObj.name}! تم تسجيل دخولك بنجاح.`);
@@ -428,18 +483,30 @@
   }
 
   function signOutUser() {
+    stopAnyMedia();
     if (window.google && window.google.accounts && window.google.accounts.id && authUser && authUser.email) {
       try {
         window.google.accounts.id.revoke(authUser.email, () => {});
       } catch (e) {}
     }
     sessionIdToken = "";
+    pendingNavAfterAuth = null;
     saveAuthUser(null);
     state = loadState();
     renderAccountPill();
+    updateNavGateState();
     renderHeaderStats();
     closeAuthModal();
-    rerenderCurrentView();
+    if (!hasCourseAccess()) {
+      clearProtectedViewsDom();
+      if (PROTECTED_VIEWS.includes(currentView)) {
+        navigateTo("overview");
+      } else {
+        renderOverview();
+      }
+    } else {
+      rerenderCurrentView();
+    }
     showToast("تم تسجيل الخروج من الحساب.");
   }
 
@@ -620,8 +687,21 @@
     if (!backdrop || !body) return;
 
     if (closeBtn) {
-      closeBtn.style.display = mandatoryGate && isGoogleModeActive() && !authUser ? "none" : "inline-flex";
+      closeBtn.style.display = "inline-flex";
     }
+
+    const gateNoticeHtml =
+      mandatoryGate && !hasCourseAccess()
+        ? `
+        <div class="auth-gate-notice" id="authGateNotice">
+          ${LOCK_SVG_SM}
+          <div>
+            <strong>تسجيل الدخول مطلوب لفتح الكورسات</strong>
+            يمكنك تصفح الصفحة الرئيسية بحرية، ولفتح الدروس والفيديوهات ومحاكاة الحالات والاختبارات يرجى تسجيل الدخول أولًا.
+          </div>
+        </div>
+      `
+        : "";
 
     const stats = getOverallStats();
     const trackingReady = isProductionTrackingActive();
@@ -665,6 +745,7 @@
       document.getElementById("modalSignOutBtn")?.addEventListener("click", signOutUser);
     } else if (isGoogleModeActive()) {
       body.innerHTML = `
+        ${gateNoticeHtml}
         <div class="google-signin-box">
           <div style="font-weight:800; font-size:15px; color:var(--ink-900); margin-bottom:6px;">تسجيل الدخول الموثّق عبر جوجل</div>
           <p style="font-size:13.5px; color:var(--ink-600); margin-bottom:10px;">
@@ -695,15 +776,9 @@
         }
       });
     } else {
-      body.innerHTML = `
-        <div class="google-signin-box">
-          <div style="font-weight:800; font-size:15px; color:var(--ink-900); margin-bottom:6px;">الدخول بحساب جوجل غير مفعّل بعد</div>
-          <p style="font-size:13px; color:var(--ink-600); line-height:1.7;">
-            لم تتم إضافة <code>googleClientId</code> و<code>syncWebhookUrl</code> في ملف <code>config.js</code> ونشر سكريبت Apps Script بعد؛ لذا لا يعمل الدخول الفعلي بحساب جوجل ولا تُسجّل البيانات في شيت Drive حاليًا، وتظل الشهادة مقفلة حتى اكتمال التفعيل.
-          </p>
-        </div>
-
-        <div class="auth-divider">وضع المعاينة المحلي فقط (لا يُسجّل في Google Drive ولا يفتح الشهادة)</div>
+      const localFormHtml = CONFIG.allowLocalPreviewAuth
+        ? `
+        <div class="auth-divider">تسجيل دخول المتدرب لفتح الكورسات محليًا (لا يُسجّل في Google Drive ولا يفتح الشهادة)</div>
 
         <form id="localPreviewAuthForm">
           <div class="form-group">
@@ -715,9 +790,26 @@
             <input type="email" id="previewEmailInput" placeholder="name@gmail.com" required dir="ltr" style="text-align:right;" />
           </div>
           <div class="auth-modal-actions">
-            <button class="btn btn-primary" type="submit">دخول وحفظ التقدم</button>
+            <button class="btn btn-primary" type="submit">دخول وفتح الكورسات</button>
           </div>
         </form>
+      `
+        : `
+        <div class="auth-sync-box">
+          <strong>الوصول للكورسات مقفل:</strong>
+          <div>يجب إعداد <code>googleClientId</code> في ملف <code>config.js</code> لتفعيل الدخول بحساب جوجل وفتح محتوى البرنامج.</div>
+        </div>
+      `;
+
+      body.innerHTML = `
+        ${gateNoticeHtml}
+        <div class="google-signin-box">
+          <div style="font-weight:800; font-size:15px; color:var(--ink-900); margin-bottom:6px;">الدخول بحساب جوجل غير مفعّل بعد</div>
+          <p style="font-size:13px; color:var(--ink-600); line-height:1.7;">
+            لم تتم إضافة <code>googleClientId</code> و<code>syncWebhookUrl</code> في ملف <code>config.js</code> ونشر سكريبت Apps Script بعد؛ لذا لا يعمل الدخول الفعلي بحساب جوجل ولا تُسجّل البيانات في شيت Drive حاليًا، وتظل الشهادة مقفلة حتى اكتمال التفعيل.
+          </p>
+        </div>
+        ${localFormHtml}
       `;
 
       document.getElementById("localPreviewAuthForm")?.addEventListener("submit", (e) => {
@@ -744,6 +836,9 @@
   function closeAuthModal() {
     const backdrop = document.getElementById("authModalBackdrop");
     if (backdrop) backdrop.hidden = true;
+    if (!hasCourseAccess()) {
+      pendingNavAfterAuth = null;
+    }
   }
 
   function stopAnyMedia() {
@@ -768,17 +863,16 @@
   // NAVIGATION
   // ============================================================
   function navigateTo(viewName, lessonId, simModId) {
-    // Enforce mandatory Google sign-in gate when configured
-    const gatedViews = ["player", "simulations", "progress"];
-    if (
-      isGoogleModeActive() &&
-      CONFIG.requireGoogleAuth &&
-      gatedViews.includes(viewName) &&
-      !(authUser && authUser.provider === "google")
-    ) {
+    // Enforce mandatory sign-in gate for all course content views (overview stays public)
+    if (PROTECTED_VIEWS.includes(viewName) && !hasCourseAccess()) {
       pendingNavAfterAuth = { viewName, lessonId, simModId };
+      clearProtectedViewsDom();
       openAuthModal(true);
-      showToast("يرجى تسجيل الدخول بحساب جوجل أولًا للوصول إلى الدروس وحفظ تقدمك.");
+      showToast(
+        isGoogleModeActive()
+          ? "يرجى تسجيل الدخول بحساب جوجل أولًا لفتح الكورسات وحفظ تقدمك."
+          : "يرجى تسجيل الدخول أولًا لفتح الكورسات والدروس."
+      );
       return;
     }
 
@@ -823,11 +917,13 @@
     const stats = getOverallStats();
     const elig = getCertificateEligibility();
     const pctEl = document.getElementById("headerProgressPct");
-    if (pctEl) pctEl.textContent = `${stats.pct}%`;
+    if (pctEl) pctEl.textContent = hasCourseAccess() ? `${stats.pct}%` : "0%";
 
     const heroBtn = document.getElementById("heroStartBtn");
     if (heroBtn) {
-      if (stats.completedCount === 0) {
+      if (!hasCourseAccess()) {
+        heroBtn.textContent = "سجّل الدخول وابدأ التعلم";
+      } else if (stats.completedCount === 0) {
         heroBtn.textContent = "ابدأ التعلم الآن";
       } else if (elig.eligible) {
         heroBtn.textContent = "أصدر شهادتك المعتمدة الآن";
@@ -842,9 +938,12 @@
   // ============================================================
   function renderOverview() {
     const stats = getOverallStats();
+    const unlocked = hasCourseAccess();
     const summaryEl = document.getElementById("overviewProgressSummary");
     if (summaryEl) {
-      summaryEl.textContent = `أنجزت ${stats.completedCount} من ${stats.total} درسًا (${stats.pct}%) • محاكاة مكتملة: ${stats.completedSimulations}/${stats.totalSimulations}`;
+      summaryEl.textContent = unlocked
+        ? `أنجزت ${stats.completedCount} من ${stats.total} درسًا (${stats.pct}%) • محاكاة مكتملة: ${stats.completedSimulations}/${stats.totalSimulations}`
+        : "سجّل دخولك لفتح الوحدات الست والدروس الـ24 وحفظ تقدمك";
     }
 
     const grid = document.getElementById("overviewModulesGrid");
@@ -853,18 +952,21 @@
     grid.innerHTML = CURRICULUM.map((mod) => {
       const mStats = getModuleStats(mod);
       const nextLesson = mod.lessons.find((l) => !state.completed[l.id]) || mod.lessons[0];
-      const ctaText =
-        mStats.done === 0
-          ? "ابدأ الوحدة"
-          : mStats.done === mStats.total
-          ? "مراجعة الوحدة"
-          : "متابعة الوحدة";
+      const ctaText = !unlocked
+        ? "سجّل الدخول لفتح الوحدة"
+        : mStats.done === 0
+        ? "ابدأ الوحدة"
+        : mStats.done === mStats.total
+        ? "مراجعة الوحدة"
+        : "متابعة الوحدة";
       const simDone = !!(mStats.simRecord && mStats.simRecord.completed);
       const simBtnText = simDone ? `المحاكاة ✓ (${mStats.simRecord.pct}%)` : "محاكاة الحالة";
+      const shownDone = unlocked ? mStats.done : 0;
+      const shownPct = unlocked ? mStats.pct : 0;
 
       const lessonsHtml = mod.lessons
         .map((l) => {
-          const done = !!state.completed[l.id];
+          const done = unlocked && !!state.completed[l.id];
           return `
             <div class="lesson-mini-row">
               <div class="lesson-mini-left">
@@ -889,11 +991,11 @@
             <div class="module-lessons-preview">${lessonsHtml}</div>
             <div class="module-foot">
               <div class="progress-row">
-                <div class="progress-track"><div class="progress-fill" style="width:${mStats.pct}%"></div></div>
-                <span>${mStats.done}/${mStats.total}</span>
+                <div class="progress-track"><div class="progress-fill" style="width:${shownPct}%"></div></div>
+                <span>${shownDone}/${mStats.total}</span>
               </div>
               <div class="module-cta-row">
-                <button class="btn ${mStats.done === mStats.total ? "btn-outline" : "btn-primary"}" data-open-lesson="${nextLesson.id}">
+                <button class="btn ${unlocked && mStats.done === mStats.total ? "btn-outline" : "btn-primary"}" data-open-lesson="${nextLesson.id}">
                   ${ctaText}
                 </button>
                 <button class="btn btn-outline btn-sm" data-open-sim="${mod.id}" title="محاكاة الحالة التنفيذية للوحدة">
@@ -918,6 +1020,10 @@
   // VIEW 2: COURSE PLAYER
   // ============================================================
   function renderPlayer() {
+    if (!hasCourseAccess()) {
+      clearProtectedViewsDom();
+      return;
+    }
     renderSidebar();
     renderLessonStage();
   }
@@ -1704,6 +1810,10 @@
   }
 
   function renderSimulationsView() {
+    if (!hasCourseAccess()) {
+      clearProtectedViewsDom();
+      return;
+    }
     const simStats = getSimulationStats();
     const badgeEl = document.getElementById("simSummaryBadge");
     if (badgeEl) {
@@ -2050,6 +2160,10 @@
   // VIEW 4: MEDIA LIBRARY
   // ============================================================
   function renderMediaLibrary() {
+    if (!hasCourseAccess()) {
+      clearProtectedViewsDom();
+      return;
+    }
     const grid = document.getElementById("mediaLibraryGrid");
     if (!grid) return;
 
@@ -2098,6 +2212,10 @@
   // VIEW 5: SCIENTIFIC GLOSSARY & REFERENCES
   // ============================================================
   function renderGlossary() {
+    if (!hasCourseAccess()) {
+      clearProtectedViewsDom();
+      return;
+    }
     const filterContainer = document.getElementById("glossaryFilterTabs");
     if (filterContainer) {
       const tabs = [
@@ -2193,6 +2311,10 @@
   // VIEW 6: PROGRESS DASHBOARD & STRICT CERTIFICATE LOCK
   // ============================================================
   function renderDashboard() {
+    if (!hasCourseAccess()) {
+      clearProtectedViewsDom();
+      return;
+    }
     const elig = getCertificateEligibility();
     const stats = elig.stats;
 
@@ -2574,6 +2696,12 @@
     // Account pill & modal close
     document.getElementById("accountBtn")?.addEventListener("click", () => openAuthModal(false));
     document.getElementById("closeAuthModalBtn")?.addEventListener("click", closeAuthModal);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const backdrop = document.getElementById("authModalBackdrop");
+        if (backdrop && !backdrop.hidden) closeAuthModal();
+      }
+    });
     document.getElementById("authModalBackdrop")?.addEventListener("click", (e) => {
       if (e.target === e.currentTarget) {
         const closeBtn = document.getElementById("closeAuthModalBtn");
@@ -2679,10 +2807,18 @@
 
     // Preload Google Identity Services if configured
     if (isGoogleModeActive()) {
+      if (authUser && authUser.provider !== "google") {
+        saveAuthUser(null);
+        state = loadState();
+      }
       ensureGoogleGsiLoaded();
     }
 
+    if (!hasCourseAccess()) {
+      clearProtectedViewsDom();
+    }
     renderAccountPill();
+    updateNavGateState();
     renderHeaderStats();
     renderOverview();
   }
